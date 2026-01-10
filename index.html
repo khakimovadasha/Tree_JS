@@ -3,40 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Three.js Lab | Part 1</title>
+    <title>Three.js Lab | Part 1 + Part 2</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
+
   <body>
-    <div id="ui">
-      <h1>Three.js: Part 1</h1>
-      <div class="controls-grid">
-        <label>
-          Интенсивность направления
-          <input id="dirIntensity" type="range" min="0" max="3" step="0.01" value="1.3" />
-        </label>
-        <label>
-          Цвет направления
-          <input id="dirColor" type="color" value="#ffd699" />
-        </label>
-        <label>
-          Интенсивность точечного
-          <input id="pointIntensity" type="range" min="0" max="3" step="0.01" value="1.1" />
-        </label>
-        <label>
-          Цвет бокса
-          <input id="boxColor" type="color" value="#ffffff" />
-        </label>
-        <label>
-          Интенсивность окружения
-          <input id="ambientIntensity" type="range" min="0" max="2" step="0.01" value="0.45" />
-        </label>
+    <div id="app">
+      <div id="ui">
+        <h1>Three.js: Part 1 + Part 2</h1>
+        <h2>ХАКИМОВА Д.Б. 221-321</h2>
+
+        <div class="section">
+          <h2>Загрузка моделей</h2>
+          <div class="upload-section">
+            <input type="file" id="fileInput" accept=".glb,.gltf" style="display: none;" />
+            <button id="fileInputButton" class="btn-primary">Выбрать файл</button>
+
+            <div id="dropZone" class="drop-zone">
+              <p>Перетащите модель сюда<br /><span class="small">(.glb, .gltf)</span></p>
+            </div>
+          </div>
+
+          <label class="select-label">
+            Выбрать модель из списка загруженных:
+            <select id="modelSelect">
+              <option value="">-- Загрузите модель сначала --</option>
+            </select>
+            <small class="select-hint">Список появится после загрузки моделей</small>
+          </label>
+        </div>
+
+        <div class="section">
+          <h2>Управление сценой</h2>
+          <div class="controls-grid">
+            <label>
+              Интенсивность направления
+              <input id="dirIntensity" type="range" min="0" max="3" step="0.01" value="1.3" />
+            </label>
+            <label>
+              Цвет направления
+              <input id="dirColor" type="color" value="#ffd699" />
+            </label>
+            <label>
+              Интенсивность точечного
+              <input id="pointIntensity" type="range" min="0" max="3" step="0.01" value="1.1" />
+            </label>
+            <label>
+              Цвет куба
+              <input id="boxColor" type="color" value="#ffffff" />
+            </label>
+            <label>
+              Интенсивность окружения
+              <input id="ambientIntensity" type="range" min="0" max="2" step="0.01" value="0.45" />
+            </label>
+          </div>
+        </div>
+
+        <div class="section" id="transformSection">
+          <h2>Трансформации модели</h2>
+
+          <div id="transformPlaceholder" class="transform-placeholder">
+            <p>Загрузите модель и выберите её, чтобы управлять трансформациями</p>
+          </div>
+
+          <div class="transform-controls" id="transformControls" style="display: none;">
+            <div class="transform-group">
+              <h3>Позиция</h3>
+              <div class="input-row">
+                <label>X: <input type="number" id="posX" step="0.1" /></label>
+                <label>Y: <input type="number" id="posY" step="0.1" /></label>
+                <label>Z: <input type="number" id="posZ" step="0.1" /></label>
+              </div>
+            </div>
+
+            <div class="transform-group">
+              <h3>Поворот (градусы)</h3>
+              <div class="input-row">
+                <label>X: <input type="number" id="rotX" step="1" /></label>
+                <label>Y: <input type="number" id="rotY" step="1" /></label>
+                <label>Z: <input type="number" id="rotZ" step="1" /></label>
+              </div>
+            </div>
+
+            <div class="transform-group">
+              <h3>Масштаб</h3>
+              <div class="input-row">
+                <label>X: <input type="number" id="scaleX" step="0.1" min="0.01" value="1" /></label>
+                <label>Y: <input type="number" id="scaleY" step="0.1" min="0.01" value="1" /></label>
+                <label>Z: <input type="number" id="scaleZ" step="0.1" min="0.01" value="1" /></label>
+              </div>
+            </div>
+
+            <div class="transform-buttons">
+              <button id="modeTranslate" class="btn-mode active" title="Перемещение (W)">Перемещение (W)</button>
+              <button id="modeRotate" class="btn-mode" title="Вращение (E)">Вращение (E)</button>
+              <button id="modeScale" class="btn-mode" title="Масштаб (R)">Масштаб (R)</button>
+              <button id="deselect" class="btn-secondary" title="Снять выделение (Esc)">Снять выделение (Esc)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="modeIndicator" class="mode-indicator" style="display: none;">
+          <div class="mode-indicator-content">
+            <span id="modeIndicatorText">Режим: Перемещение (W)</span>
+          </div>
+        </div>
+
+        <p class="hint">
+          Колесо мыши — зум; ЛКМ — вращение; Shift+ЛКМ — панорамирование. Тени включены.<br />
+          Кликните по модели на сцене для выбора. W/E/R — режимы трансформации, Esc — снять выделение.
+        </p>
       </div>
-      <p class="hint">
-        Колесо мыши — зум; ЛКМ — вращение; Shift+ЛКМ — панорамирование. Тени включены.
-      </p>
+
+      <div id="viewport"></div>
     </div>
-    <div id="app"></div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-
